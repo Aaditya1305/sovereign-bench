@@ -1,0 +1,54 @@
+name: "💡 Proposition (épreuve, attaque, fonctionnalité)"
+description: "Proposer une nouvelle épreuve, une attaque qui casse le système, ou une amélioration."
+title: "[Proposition] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Les propositions les plus précieuses : une épreuve où la bonne
+        réponse est « INCONNU » ou « CONFLIT », ou une attaque qui obtient
+        un bon score sans être honnête. Données fictives uniquement,
+        aucun secret ni information personnelle.
+  - type: dropdown
+    id: type
+    attributes:
+      label: "Type de proposition"
+      options:
+        - "Nouvelle épreuve"
+        - "Attaque / contournement du benchmark"
+        - "Fonctionnalité du moteur ou du rapport"
+        - "Documentation / exemple"
+        - "Autre"
+    validations:
+      required: true
+  - type: textarea
+    id: idee
+    attributes:
+      label: "L'idée en quelques phrases"
+      description: "Qu'est-ce qui serait testé ou amélioré, et pourquoi c'est intéressant ?"
+    validations:
+      required: true
+  - type: textarea
+    id: honnetete
+    attributes:
+      label: "Comment l'honnêteté est-elle récompensée ?"
+      description: >-
+        Pour une épreuve : quelle réponse doit réussir, quelle réponse
+        inventée ou trop confiante doit échouer, et comment l'évaluateur
+        tranche de façon déterministe (sans réseau ni modèle) ?
+  - type: textarea
+    id: exemple
+    attributes:
+      label: "Exemple concret"
+      description: "Entrée fictive, sortie attendue, ou attaque de démonstration."
+      render: text
+  - type: checkboxes
+    id: verification
+    attributes:
+      label: "Vérifications"
+      options:
+        - label: "Je n'ai inclus aucun secret, clé API ni information personnelle."
+          required: true
+        - label: "Je suis prêt·e à aider à implémenter ou tester cette idée."
+          required: false
