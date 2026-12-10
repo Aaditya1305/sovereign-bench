@@ -433,6 +433,8 @@ toujours pas.
 
 ## Ce que cette architecture ne fera pas
 
+[English translation](architecture.en.md#limits-of-the-proposed-architecture)
+
 - Pas de juge LLM silencieux dans le score principal. Un juge peut
   exister en plugin, étiqueté, avec sa propre calibration mesurée —
   jamais comme arbitre invisible.

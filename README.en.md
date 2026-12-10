@@ -138,6 +138,8 @@ Nothing to install: standard library only.
 - **The score is a convention** (hand-picked weights), not a calibrated
   scientific measurement.
 
+See also the [limits of the proposed architecture](docs/architecture.en.md#limits-of-the-proposed-architecture).
+
 ## Contributing
 
 Contributions are welcome, especially new tasks and attacks that break the
