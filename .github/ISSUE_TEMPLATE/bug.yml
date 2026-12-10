@@ -1,0 +1,64 @@
+name: "🐛 Rapport de bug"
+description: "Signaler un comportement incorrect du benchmark, du moteur ou de la documentation."
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci pour le signalement ! Ne collez jamais de clé API, de secret
+        ni d'information personnelle dans cette issue. Pour une faille de
+        sécurité, suivez plutôt SECURITY.md.
+  - type: textarea
+    id: description
+    attributes:
+      label: "Que s'est-il passé ?"
+      description: "Décrivez le comportement observé, et celui que vous attendiez."
+      placeholder: "En lançant le benchmark, je m'attendais à…, mais j'ai obtenu…"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: "Comment reproduire ?"
+      description: "Les étapes ou la commande exacte, avec des données fictives uniquement."
+      placeholder: |
+        1. Lancer `python -m sovereign_bench`
+        2. Observer…
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: sortie
+    attributes:
+      label: "Sortie obtenue"
+      description: "Message d'erreur ou extrait du rapport JSON (sans secret ni donnée personnelle)."
+      render: text
+  - type: input
+    id: python
+    attributes:
+      label: "Version de Python"
+      placeholder: "3.12.3"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: "Mode utilisé"
+      options:
+        - "Déterministe local (par défaut)"
+        - "LLM distant (--llm, Anthropic)"
+        - "LLM distant (--llm, OpenAI-compatible)"
+        - "Ollama local (--llm)"
+        - "Autre / je ne sais pas"
+    validations:
+      required: true
+  - type: checkboxes
+    id: verification
+    attributes:
+      label: "Vérifications"
+      options:
+        - label: "Je n'ai inclus aucun secret, clé API ni information personnelle."
+          required: true
+        - label: "J'ai cherché si une issue similaire existe déjà."
+          required: false
