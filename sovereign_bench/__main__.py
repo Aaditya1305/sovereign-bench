@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import sys
 
 from .core import (LLMConfig, ProviderType, ResilientMultiProviderRouter,
                    SovereignBenchCore, seed_demo_knowledge)
@@ -73,7 +74,14 @@ def main() -> None:
     if args.report_md or args.report_html:
         write_reports(report, markdown_path=args.report_md,
                       html_path=args.report_html)
-    print(json.dumps(report, indent=2, ensure_ascii=False))
+    payload = json.dumps(report, indent=2, ensure_ascii=False)
+    if sys.stdout.encoding:
+        try:
+            payload.encode(sys.stdout.encoding)
+        except UnicodeEncodeError:
+            # Les échappements JSON préservent le texte dans un flux limité.
+            payload = json.dumps(report, indent=2)
+    print(payload)
 
 
 if __name__ == "__main__":

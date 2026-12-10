@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -319,6 +320,18 @@ class TestPlugins(unittest.TestCase):
 
 
 class TestCli(unittest.TestCase):
+    def test_cli_preserves_unicode_with_ascii_stdout(self):
+        for errors in ("strict", "replace"):
+            with self.subTest(errors=errors):
+                proc = subprocess.run(
+                    [sys.executable, "-m", "sovereign_bench"],
+                    cwd=REPO, capture_output=True, encoding="ascii", timeout=60,
+                    env={**os.environ, "PYTHONIOENCODING": f"ascii:{errors}"})
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                report = json.loads(proc.stdout)
+                self.assertEqual(report["suite"], "core")
+                self.assertTrue(any("\u2260" in result["title"] for result in report["results"]))
+
     def test_cli_generated_with_reports(self):
         with tempfile.TemporaryDirectory() as tmp:
             md, page = Path(tmp) / "r.md", Path(tmp) / "r.html"
