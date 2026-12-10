@@ -1,6 +1,6 @@
 # SovereignBench
 
-[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![CI](https://github.com/haynbroit-alt/sovereign-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/haynbroit-alt/sovereign-bench/actions/workflows/ci.yml)
 [![Python 3.11 | 3.12 | 3.13](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)](.github/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -12,7 +12,8 @@
 
 ```bash
 pip install git+https://github.com/haynbroit-alt/sovereign-bench
-python examples/demo_30_seconds.py
+python -m sovereign_bench
+# 30-second demo after cloning: python examples/demo_30_seconds.py
 # Score: 999.11 / 1000 · accuracy 100.0%
 # Anti-hallucination: 100.0% · tokens: 0
 ```
@@ -34,8 +35,7 @@ an answer.
 Zero dependencies, zero network, zero cost in the default mode: clone it,
 run it, read the report, then try to break the system.
 
-> The CI badge above is relative: it will show the real status once the
-> repository is pushed to GitHub. The Python badge reflects the CI matrix
+> The CI badge above shows the real GitHub Actions status. The Python badge reflects the CI matrix
 > (3.11, 3.12, 3.13), nothing beyond that.
 
 ## Quick start (30 seconds)

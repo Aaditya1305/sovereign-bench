@@ -1,6 +1,6 @@
 # SovereignBench
 
-[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![CI](https://github.com/haynbroit-alt/sovereign-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/haynbroit-alt/sovereign-bench/actions/workflows/ci.yml)
 [![Python 3.11 | 3.12 | 3.13](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)](.github/workflows/ci.yml)
 [![Licence : MIT](https://img.shields.io/badge/licence-MIT-green.svg)](LICENSE)
 
@@ -12,7 +12,8 @@
 
 ```bash
 pip install git+https://github.com/haynbroit-alt/sovereign-bench
-python examples/demo_30_seconds.py
+python -m sovereign_bench
+# Démo 30 secondes après clone : python examples/demo_30_seconds.py
 # Score: 999.11 / 1000 · accuracy 100.0%
 # Anti-hallucination: 100.0% · tokens: 0
 ```
