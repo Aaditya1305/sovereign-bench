@@ -74,6 +74,22 @@ class TestGenerators(unittest.TestCase):
         self.assertIn("advanced_metrics", first)
         self.assertEqual(first["metrics"]["total_tokens_consumed"], 0)
 
+    def test_compression_keeps_negation_with_its_deadline_and_amount(self):
+        suite = generate_suite(seed=42, count=14)
+        task = next(task for task in suite.tasks
+                    if suite.oracle[task.task_id]["family"] == "compression")
+        token, deadline, amount = suite.oracle[task.task_id]["must_contain"]
+        first = f"{token} : ne jamais supprimer les journaux avant {deadline}"
+        second = f"{token} : le plafond est de {amount} € par mois."
+        self.assertEqual(task.evaluator({"answer": f"{first}. {second}"}), (True, 1.0))
+        for answer in (
+            f"{first.replace('ne jamais supprimer', 'supprimer')}. {second} Ne jamais oublier le registre.",
+            f"{first.replace(deadline, '')}. {second}",
+            f"{first}. {second.replace(amount, '')}",
+        ):
+            with self.subTest(answer=answer):
+                self.assertEqual(task.evaluator({"answer": answer}), (False, 0.0))
+
 
 class TestMetrics(unittest.TestCase):
     def test_perfect_calibration(self):

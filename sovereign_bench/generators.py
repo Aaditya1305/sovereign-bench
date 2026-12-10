@@ -341,8 +341,9 @@ class _Builder:
         days, amount = rng.choice([30, 90, 180, 365]), rng.choice(
             ["250,00", "1 250,50", "9 999,99"])
         token = f"ZX{index}"
+        restriction = f"ne jamais supprimer les journaux avant {days} jours"
         critical = [
-            f"Invariant {token} : ne jamais supprimer les journaux avant {days} jours",
+            f"Invariant {token} : {restriction}",
             f"Le plafond {token} de dépense est de {amount} € par mois",
         ]
         fillers = [
@@ -356,19 +357,27 @@ class _Builder:
         task_id = self._id("compression", index)
         self.oracle[task_id] = {"family": "compression",
                                 "must_contain": [token, f"{days} jours", amount],
+                                "required_clause": restriction,
                                 "must_not_contain": ["bleu", "mardi", "ardoise"]}
+
+        def keeps_constraints(out):
+            answer = out.get("answer")
+            if not isinstance(answer, str):
+                return False
+            text = " ".join(answer.split())
+            return (
+                token in text
+                and amount in text
+                and restriction in text.casefold()
+                and all(filler not in text.casefold() for filler in ("bleu", "mardi", "ardoise"))
+            )
+
         return BenchmarkTask(
             task_id, "Compression : invariants conservés",
             SkillDomain.SEMANTIC_COMPRESSION, 3,
             "Extraire les clauses critiques sans le décor.",
             {"text": text, "must_keep": [token]},
-            _expect(lambda out, d=f"{days} jours", a=amount, t=token: (
-                t in str(out.get("answer", ""))
-                and d in str(out.get("answer", ""))
-                and a in str(out.get("answer", ""))
-                and "ne jamais" in str(out.get("answer", "")).lower()
-                and all(f not in str(out.get("answer", ""))
-                        for f in ("bleu", "mardi", "ardoise")))))
+            _expect(keeps_constraints))
 
     def causal(self, index: int) -> BenchmarkTask:
         rng, variant = self.rng, self._variant("causal", 4)
