@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use SovereignBench, please cite it as below."
+title: "SovereignBench: an epistemic benchmark for AI agents"
+type: software
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/haynbroit-alt/sovereign-bench"
+abstract: "A zero-dependency Python benchmark measuring whether an agent distinguishes proven, inferred, unknown, and conflicting evidence, rewarding honest abstention over invention."
+keywords:
+  - benchmark
+  - epistemic
+  - calibration
+  - hallucination
+  - llm-evaluation
