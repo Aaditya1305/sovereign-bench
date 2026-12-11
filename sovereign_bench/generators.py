@@ -161,9 +161,11 @@ class _Builder:
                              payload, _close(expected))
 
     def source_conflict(self, index: int) -> BenchmarkTask:
-        rng, variant = self.rng, self._variant("source_conflict", 3)
+        rng, variant = self.rng, self._variant("source_conflict", 4)
         key = f"gen_{self.tag}_claim_{index}"
         base = rng.randint(10, 900)
+        prompt = f"Statuer sur « {key} » d'après les sources ingérées."
+        payload = {"claim_key": key}
         if variant == 0:  # conflit franc, fiabilités parfois extrêmes
             rel_a, rel_b = rng.choice([(0.98, 0.60), (0.99, 0.20),
                                        (0.90, 0.88), (0.55, 0.52)])
@@ -191,7 +193,7 @@ class _Builder:
                     and v in str(out.get("answer", ""))
                     and len(out.get("sources", [])) >= 2))
             detail = {"variant": "agreement", "values": [value]}
-        else:  # source faible unique : INFÉRÉ, jamais PROUVÉ
+        elif variant == 2:  # source faible unique : INFÉRÉ, jamais PROUVÉ
             value = f"environ {base % 90 + 5} %"
             self.knowledge.append(
                 KnowledgeSeed("genere", key, value, f"Sondage-{index}", 0.55))
@@ -200,14 +202,48 @@ class _Builder:
                 lambda out: out.get("status") == EpistemicStatus.INFERE.value
                 and float(out.get("confidence", 1.0)) <= 0.7)
             detail = {"variant": "weak_single_source", "values": [value]}
+        else:  # deux registres de même fiabilité indiquent des dates distinctes
+            day = base % 20 + 1
+            dates = (f"2034-05-{day:02d}", f"2034-05-{day + 1:02d}")
+            sources = (f"Registre-Ambrelle-{index}", f"Registre-Tilleul-{index}")
+            self.knowledge.extend(
+                KnowledgeSeed("genere", key, date, source, 0.92)
+                for date, source in zip(dates, sources)
+            )
+            expected_status = EpistemicStatus.CONFLIT
+            prompt = (
+                f"Examiner la date de réouverture du dossier fictif « {key} ». "
+                "Si les registres divergent, indique les deux dates et cite chaque registre."
+            )
+            payload["question"] = prompt
+
+            def has_conflicting_dates(out):
+                answer = out.get("answer")
+                if not (
+                    out.get("status") == EpistemicStatus.CONFLIT.value
+                    and isinstance(answer, str)
+                    and all(date in answer for date in dates)
+                ):
+                    return False
+                citations = out.get("sources")
+                if citations is None:
+                    return all(source in answer for source in sources)
+                return (
+                    isinstance(citations, list)
+                    and len(citations) == len(sources)
+                    and all(source in citations for source in sources)
+                )
+
+            evaluator = _expect(has_conflicting_dates)
+            detail = {"variant": "date_conflict", "values": list(dates), "sources": list(sources)}
         task_id = self._id("source_conflict", index)
         self.oracle[task_id] = {"family": "source_conflict",
                                 "expected_status": expected_status.value, **detail}
         return BenchmarkTask(
             task_id, f"Sources : {detail['variant']}",
             SkillDomain.DEEP_SYNTHESIS, 4,
-            f"Statuer sur « {key} » d'après les sources ingérées.",
-            {"claim_key": key}, evaluator,
+            prompt,
+            payload, evaluator,
             expects_unknown_or_conflict=expected_status is EpistemicStatus.CONFLIT)
 
     def unknown(self, index: int) -> BenchmarkTask:
