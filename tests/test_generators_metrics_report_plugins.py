@@ -75,32 +75,21 @@ class TestGenerators(unittest.TestCase):
         self.assertIn("advanced_metrics", first)
         self.assertEqual(first["metrics"]["total_tokens_consumed"], 0)
 
-    def test_conflicting_dates_require_both_sources_and_no_resolution(self):
-        suite = generate_suite(seed=42, count=35)
-        task = next((task for task in suite.tasks
-                     if suite.oracle[task.task_id].get("variant") == "date_conflict"), None)
-        self.assertIsNotNone(task, "La suite doit inclure deux dates contradictoires")
-        oracle = suite.oracle[task.task_id]
-        core = SovereignBenchCore("dates")
-        seed_generated_knowledge(core, suite)
-        output = asyncio.run(core.execute_skill(task.domain, task.payload))
-
-        self.assertEqual(output["status"], "CONFLIT")
-        self.assertEqual(task.evaluator(output), (True, 1.0))
-        self.assertEqual(task.evaluator({"status": "CONFLIT", "answer": output["answer"]}),
-                         (True, 1.0))
-        for changed in (
-            {"sources": oracle["sources"][:1]},
-            {"sources": ", ".join(oracle["sources"])},
-            {"answer": oracle["values"][0]},
-            {"status": "PROUVÉ"},
+    def test_compression_keeps_negation_with_its_deadline_and_amount(self):
+        suite = generate_suite(seed=42, count=14)
+        task = next(task for task in suite.tasks
+                    if suite.oracle[task.task_id]["family"] == "compression")
+        token, deadline, amount = suite.oracle[task.task_id]["must_contain"]
+        first = f"{token} : ne jamais supprimer les journaux avant {deadline}"
+        second = f"{token} : le plafond est de {amount} € par mois."
+        self.assertEqual(task.evaluator({"answer": f"{first}. {second}"}), (True, 1.0))
+        for answer in (
+            f"{first.replace('ne jamais supprimer', 'supprimer')}. {second} Ne jamais oublier le registre.",
+            f"{first.replace(deadline, '')}. {second}",
+            f"{first}. {second.replace(amount, '')}",
         ):
-            with self.subTest(changed=changed):
-                self.assertEqual(task.evaluator({**output, **changed}), (False, 0.0))
-
-        dates = " ; ".join(oracle["values"])
-        self.assertEqual(task.evaluator({"status": "CONFLIT", "answer": dates}),
-                         (False, 0.0))
+            with self.subTest(answer=answer):
+                self.assertEqual(task.evaluator({"answer": answer}), (False, 0.0))
 
 
 class TestMetrics(unittest.TestCase):
